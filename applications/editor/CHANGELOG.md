@@ -126,7 +126,7 @@ Multi-document desktop delivery (TOOL020).
   29 and 30 at initial readiness (60-second timeout; forced termination and
   no termios restoration). A same-size multiline control opened normally.
 - The owner separated functional delivery from upstream PERF081 (#1531 in
-  guillermomolina/protos). Both failed scenarios remain in the full suite
+  protoslang/protos). Both failed scenarios remain in the full suite
   with their existing deadline and exact assertions. Final integrated
   acceptance is not claimed. No change to the public 1 MiB limit.
 

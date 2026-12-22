@@ -289,7 +289,7 @@ five advanced desktop scenarios. Scenarios 29 and 30 failed before initial
 readiness on single-line 1 MiB fixtures. The same-size multiline diagnostic
 opened and restored the terminal. The public presenter comparison exposed a
 long-line first-draw regression tracked by
-[PERF081](https://github.com/guillermomolina/protos/issues/1531).
+[PERF081](https://github.com/protoslang/protos/issues/1531).
 
 The project owner separated the application feature delivery from PERF081.
 Manual KDE/Konsole visual acceptance also passed. Local evidence is under
@@ -329,7 +329,7 @@ Historical textual replay remains separate.
 Final local PTY run:
 `results/local/tool021/final-validation/editor-pty-native-20261216-054007`.
 
-[D303](https://github.com/guillermomolina/protos/issues/1538)
+[D303](https://github.com/protoslang/protos/issues/1538)
 tracks the remaining reusable UI design work.
 
 ## Optional historical replay

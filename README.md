@@ -1,7 +1,7 @@
 # Protos Tools
 
 Protos Tools is a collection of standalone applications written in
-[Protos](https://github.com/guillermomolina/protos). Its purpose is to
+[Protos](https://github.com/protoslang/protos). Its purpose is to
 demonstrate and use Protos as a general-purpose application development
 platform, by building ordinary, independently developed applications on top of
 the public Protos language and Standard Library.
@@ -11,14 +11,14 @@ the public Protos language and Standard Library.
 > locations and recoverable Save As) is in development under TOOL022 and
 > is not yet validated or released.
 
-> **Known runtime limitation:** Native 0.4.297-SNAPSHOT still fails initial desktop readiness for the single-line 1 MiB fixtures in PTY scenarios 29 and 30. A timeout can require termination without terminal restoration. [PERF081](https://github.com/guillermomolina/protos/issues/1531) tracks the upstream correction. Full Native PTY acceptance: 46/48, with no skipped scenarios. The owner approved independent functional publication; `make check-all` did not pass.
+> **Known runtime limitation:** Native 0.4.297-SNAPSHOT still fails initial desktop readiness for the single-line 1 MiB fixtures in PTY scenarios 29 and 30. A timeout can require termination without terminal restoration. [PERF081](https://github.com/protoslang/protos/issues/1531) tracks the upstream correction. Full Native PTY acceptance: 46/48, with no skipped scenarios. The owner approved independent functional publication; `make check-all` did not pass.
 
 ## Related projects
 
-- [Protos language repository](https://github.com/guillermomolina/protos)
-- [Protos project documentation](https://github.com/guillermomolina/protos-project-docs)
-- [Protos Issue #1462](https://github.com/guillermomolina/protos/issues/1462)
-- [Protos Issue #1465](https://github.com/guillermomolina/protos/issues/1465)
+- [Protos language repository](https://github.com/protoslang/protos)
+- [Protos project documentation](https://github.com/protoslang/protos-project-docs)
+- [Protos Issue #1462](https://github.com/protoslang/protos/issues/1462)
+- [Protos Issue #1465](https://github.com/protoslang/protos/issues/1465)
 
 ## Application roadmap
 
@@ -91,15 +91,15 @@ selects a focal scenario; `make check-all` always selects all scenarios.
 ## Reusable terminal widgets
 
 ProtosEdit consumes the public reusable terminal widgets delivered by
-[I215](https://github.com/guillermomolina/protos/issues/1533).
+[I215](https://github.com/protoslang/protos/issues/1533).
 The application uses FileChooser for Open and Save As, including its
 ListBox and Unicode TextBox, together with menu separators and the
 updated modern desktop presentation.
 
 See the [FileChooser tutorial](applications/editor/tutorials/06-file-chooser.md)
-and [TOOL021](https://github.com/guillermomolina/protos/issues/1537).
+and [TOOL021](https://github.com/protoslang/protos/issues/1537).
 
-[TOOL022](https://github.com/guillermomolina/protos/issues/1547) adopts the
+[TOOL022](https://github.com/protoslang/protos/issues/1547) adopts the
 public I216 contracts: the managed Screen cursor with three caret
 preferences, Insert/Overwrite editing in rich EditorViews, rich single-line
 TextBox prompts with a per-document committed search history, chooser
@@ -111,7 +111,7 @@ later. Existing performance limitations, including PERF081, are unchanged.
 ## Selected Editor execution model
 
 The Editor distribution and launch model is recorded in
-[D294-C1-R5-R1](https://github.com/guillermomolina/protos-project-docs/blob/8819859b136548e0b4b777b448205d8548b72818/docs/project/decisions/tooling/D294_C1_R5_R1_STANDALONE_EDITOR_DISTRIBUTION_SELECTED_2026_12_12.md).
+[D294-C1-R5-R1](https://github.com/protoslang/protos-project-docs/blob/8819859b136548e0b4b777b448205d8548b72818/docs/project/decisions/tooling/D294_C1_R5_R1_STANDALONE_EDITOR_DISTRIBUTION_SELECTED_2026_12_12.md).
 
 The selected execution entry is `protos run Main`, from the application's
 own package root. Runtime options precede the entry and application
@@ -144,12 +144,12 @@ The initially compatible Protos revision is
 ## Project status
 
 The multi-document desktop delivery is tracked by
-[TOOL020](https://github.com/guillermomolina/protos/issues/1514). The
+[TOOL020](https://github.com/protoslang/protos/issues/1514). The
 initial single-document release was tracked by
-[TOOL019](https://github.com/guillermomolina/protos/issues/1465). Its
-upstream prerequisites ([D294](https://github.com/guillermomolina/protos/issues/1462),
-[D296](https://github.com/guillermomolina/protos/issues/1487) and
-[D297](https://github.com/guillermomolina/protos/issues/1488)) are delivered
+[TOOL019](https://github.com/protoslang/protos/issues/1465). Its
+upstream prerequisites ([D294](https://github.com/protoslang/protos/issues/1462),
+[D296](https://github.com/protoslang/protos/issues/1487) and
+[D297](https://github.com/protoslang/protos/issues/1488)) are delivered
 in the compatible Protos revision above.
 
 The maintainer observed 136/136 Native Protos tests on Protos

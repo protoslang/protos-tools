@@ -1,7 +1,7 @@
 # Agent Instructions
 
 These are the authoritative repository-local instructions for agents working
-in `guillermomolina/protos-tools`.
+in `protoslang/protos-tools`.
 
 ## Project purpose
 
@@ -158,9 +158,9 @@ This repository uses a simple direct-main publication workflow.
 - Preserve explicit staging, unrelated changes and repository history.
 - Never force-push main.
 - Issues and durable project evidence remain coordinated through
-  guillermomolina/protos and guillermomolina/protos-project-docs.
+  protoslang/protos and protoslang/protos-project-docs.
 
-This publication policy applies only to guillermomolina/protos-tools.
+This publication policy applies only to protoslang/protos-tools.
 It does not modify the publication policy of the main Protos repository.
 
 ## Design authority
@@ -233,9 +233,9 @@ No tests after the final version-only bump preceding publication.
 
 Use these exact repository coordinates:
 
-- Application repository: `guillermomolina/protos-tools`
-- Language repository: `guillermomolina/protos`
-- Project records: `guillermomolina/protos-project-docs`
+- Application repository: `protoslang/protos-tools`
+- Language repository: `protoslang/protos`
+- Project records: `protoslang/protos-project-docs`
 
 Do not invent alternative owner names or namespace spellings.
 
@@ -266,7 +266,7 @@ IN THE LICENSE. A COPY OF THE LICENSE IS LOCATED IN THE TEXT FILE ENTITLED
 "LICENSE.TXT" ACCOMPANYING THE CONTENTS OF THIS FILE. IF A COPY OF THE
 LICENSE DOES NOT ACCOMPANY THIS FILE, A COPY OF THE LICENSE MAY ALSO BE
 OBTAINED AT THE FOLLOWING WEB SITE:
-https://github.com/guillermomolina/protos-tools
+https://github.com/protoslang/protos-tools
 
 Software distributed under the License is distributed on an "AS IS" basis,
 WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for

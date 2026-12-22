@@ -4,7 +4,7 @@ A standalone terminal text and source editor written entirely in Protos.
 
 > **Status:** ProtosEdit 0.4.0 — rich dialogs, Replace All and LIB035 adoption.
 
-> **Known runtime limitation:** Native 0.4.297-SNAPSHOT still fails initial desktop readiness for the single-line 1 MiB fixtures in PTY scenarios 29 and 30. A timeout can require termination without terminal restoration. [PERF081](https://github.com/guillermomolina/protos/issues/1531) tracks the upstream correction. Full Native PTY acceptance: 46/48, with no skipped scenarios. The owner approved independent functional publication; `make check-all` did not pass.
+> **Known runtime limitation:** Native 0.4.297-SNAPSHOT still fails initial desktop readiness for the single-line 1 MiB fixtures in PTY scenarios 29 and 30. A timeout can require termination without terminal restoration. [PERF081](https://github.com/protoslang/protos/issues/1531) tracks the upstream correction. Full Native PTY acceptance: 46/48, with no skipped scenarios. The owner approved independent functional publication; `make check-all` did not pass.
 
 ## What it is
 
@@ -44,11 +44,11 @@ path. `bin/pedit` is an ordinary shell entry point. The package contains
 The desktop requires a Native Protos build implementing the
 public terminal desktop, EditorView, input and extended color contracts
 (I212,
-[I213](https://github.com/guillermomolina/protos/issues/1513),
-[I214](https://github.com/guillermomolina/protos/issues/1523)) and the
+[I213](https://github.com/protoslang/protos/issues/1513),
+[I214](https://github.com/protoslang/protos/issues/1523)) and the
 existing safe publication and cooperative interruption contracts.
 The reusable widgets and updated modern appearance require
-[I215](https://github.com/guillermomolina/protos/issues/1533).
+[I215](https://github.com/protoslang/protos/issues/1533).
 Current widget development and focal acceptance use Protos Native
 0.4.297-SNAPSHOT. I215 was integrated at product revision
 `cea1864f6fe074290f05809a879826ac1cd8c483`.
@@ -71,7 +71,7 @@ are recorded below; they do not establish desktop compatibility.
 ## Installation
 
 There is no installer. Obtain this source tree (for example by cloning
-[guillermomolina/protos-tools](https://github.com/guillermomolina/protos-tools))
+[protoslang/protos-tools](https://github.com/protoslang/protos-tools))
 and use `bin/pedit` from the repository root. The default Native
 runtime is `$HOME/.local/bin/protos`; override it with PROTOS.
 
