@@ -473,7 +473,7 @@ def selected_entry(rows, label, available=None):
         r"^\s*"
         + re.escape(label)
         + hint
-        + r"(?:\s+F[0-9]+)?\s*$"
+        + r"(?:\s+(?:F[0-9]+|Ctrl\+[A-Z]))?\s*$"
     )
 
     for line in region.cells[1:-1]:
@@ -540,7 +540,8 @@ def overlay_region(rows, title):
     if not desktop_bar(rows):
         return ()
 
-    for top in range(2, len(rows) - 2):
+    # A tall overlay may start right below the menu bar.
+    for top in range(1, len(rows) - 2):
         line = rows.cells[top]
 
         for left, cell in enumerate(line):
@@ -749,13 +750,16 @@ class Keys:
     CAPABILITIES = {"up": "kcuu1", "down": "kcud1", "right": "kcuf1", "left": "kcub1",
                     "home": "khome", "end": "kend", "backspace": "kbs",
                     "delete": "kdch1", "pageUp": "kpp", "pageDown": "knp"}
+    OPTIONAL = {"insert": "kich1", "shiftUp": "kri", "shiftDown": "kind",
+                "shiftPageUp": "kPRV", "shiftPageDown": "kNXT"}
 
     def __init__(self, term):
         self.term = term
         self.problem = None
         self.civis = self.cnorm = None
         self.shapes = False
-        self.map = {"escape": b"\x1b", "enter": b"\r", "tab": b"\t"}
+        self.map = {"escape": b"\x1b", "enter": b"\r", "tab": b"\t",
+                    "ctrlY": b"\x19", "ctrlZ": b"\x1a"}
         master, slave = pty.openpty()
         try:
             curses.setupterm(term, slave)
@@ -767,9 +771,14 @@ class Keys:
                     self.problem = "terminfo %s lacks %s" % (term, capability)
                     return
                 self.map[name] = value
-            insert = curses.tigetstr("kich1")
-            if insert:
-                self.map["insert"] = insert
+            # Optional keys: a scenario needing an absent one is NOT RUN.
+            for name, capability in self.OPTIONAL.items():
+                try:
+                    value = curses.tigetstr(capability)
+                except curses.error:
+                    value = None
+                if value:
+                    self.map[name] = value
             # Cursor visibility requests of this terminal type, and whether
             # it declares native cursor shapes (the extended Ss capability).
             self.civis = curses.tigetstr("civis")
@@ -3022,6 +3031,14 @@ def scenarios(h):
 
         return region, top, left, height, width
 
+    def chooser_location_row(region):
+        """The Location row: modern overlays may inset their content by one
+        blank row below the title band."""
+        matches = [index for index, row in enumerate(region)
+                   if "Location: " in row]
+        check(len(matches) == 1, "chooser Location row is not unique")
+        return matches[0]
+
     def chooser_name_is(rows, title, value):
         region = overlay_region(rows, title)
 
@@ -3080,15 +3097,19 @@ def scenarios(h):
             for index in range(4, height - 6):
                 cells = region.cells[index]
 
+                # The overlay may inset the list by one blank column
+                # before its own right border.
+                edge = -3 if cells[-2].text == " " else -2
+
                 if (
                     cells[1].text != "│"
-                    or cells[-2].text != "│"
+                    or cells[edge].text != "│"
                 ):
                     continue
 
                 face = "".join(
                     cell.text
-                    for cell in cells[2:-3]
+                    for cell in cells[2:edge - 1]
                 )
 
                 if face.rstrip() == caption:
@@ -3169,7 +3190,8 @@ def scenarios(h):
                 chooser_geometry(rows, title)
             )
 
-            line = region.cells[1]
+            row = chooser_location_row(region)
+            line = region.cells[row]
 
             matches = [
                 index
@@ -3196,7 +3218,7 @@ def scenarios(h):
 
             mouse_click(
                 session,
-                top + 2,
+                top + row + 1,
                 left + matches[0] + 1,
             )
 
@@ -3243,10 +3265,11 @@ def scenarios(h):
         if part == "Files":
             # The focused ListBox uses the complete
             # active border rendition.
-            border = region.cells[3][1]
+            row = chooser_location_row(region) + 2
+            border = region.cells[row][1]
 
             return (
-                "Files" in region[3]
+                "Files" in region[row]
                 and border.text in ("┌", "+")
                 and styled(
                     border,
@@ -3263,7 +3286,7 @@ def scenarios(h):
                     SELECTED_FOREGROUND,
                     SELECTED_BACKGROUND,
                 )
-                for cell in region.cells[1]
+                for cell in region.cells[chooser_location_row(region)]
             )
 
         if part in ("Open", "Cancel"):
@@ -4026,6 +4049,119 @@ def scenarios(h):
         check(read(d, "u.txt") == "aZ界\n".encode("utf-8"),
               "Unicode overwrite result %r" % read(d, "u.txt"))
 
+    def shifted_vertical_selection():
+        names = ("shiftUp", "shiftDown", "shiftPageUp", "shiftPageDown")
+        missing = [name for name in names if name not in h.keys.map]
+        if missing:
+            raise NotRun("terminfo %s lacks %s"
+                         % (h.options.term, ", ".join(missing)))
+        # Typing replaces exactly the selection each key produced.
+        cases = (
+            ("shiftDown", b"abcd\nefgh\n", ("right", "shiftDown"),
+             b"aZfgh\n"),
+            ("shiftUp", b"abcd\nefgh\n", ("down", "right", "shiftUp"),
+             b"aZfgh\n"),
+            ("shiftPageDown", b"abc\ndef\nghi", ("shiftPageDown",),
+             b"Zghi"),
+            ("shiftPageUp", b"abc\ndef\nghi", ("pageDown", "shiftPageUp"),
+             b"Zghi"),
+        )
+        for key, original, sequence, expected in cases:
+            name = "shifted-vertical-" + key
+            d = h.directory(name, {"a.txt": original})
+            result = h.interactive(
+                name, h.host(fs=d) + ["Main", "a.txt"],
+                [ready, keys(*sequence), text("Z"), command("save"),
+                 successful_save("a.txt"), QUIT])
+            ended(result)
+            check(read(d, "a.txt") == expected,
+                  "%s result %r" % (key, read(d, "a.txt")))
+
+    def control_undo_redo():
+        d = h.directory("control-undo-redo", {"a.txt": b"abc\n"})
+        steps = [
+            ready,
+            text("X"),
+            desktop_status("MODIFIED"),
+            # Ctrl+Z is input, not suspension: the Editor keeps answering.
+            keys("ctrlZ"),
+            desktop_expect(
+                lambda rows: editing(rows)
+                and status_line(rows).startswith("Saved | "),
+                "Ctrl+Z restores the saved text"),
+            keys("ctrlY"),
+            desktop_status("MODIFIED"),
+            # An open prompt owns the key; the document is unchanged.
+            command("find"),
+            prompt_open("Find"),
+            keys("ctrlZ", "escape"),
+            expect("Cancelled"),
+            command("save"),
+            successful_save("a.txt"),
+            QUIT,
+        ]
+        result = h.interactive(
+            "control-undo-redo", h.host(fs=d) + ["Main", "a.txt"], steps,
+            rows=32, columns=100)
+        ended(result)
+        check(read(d, "a.txt") == b"Xabc\n",
+              "Ctrl+Z/Ctrl+Y result %r" % read(d, "a.txt"))
+
+    def menu_mouse():
+        d = h.directory("menu-mouse", {"a.txt": b"abc\n"})
+
+        def click_heading(heading):
+            def step(session):
+                rows = session.frame()
+                mouse_click(session, 1, rows[0].index(heading) + 1)
+                session.wait(
+                    lambda rows: selected_heading(rows, heading)
+                    and bool(menu_region(rows)),
+                    "clicked heading opened " + heading)
+            return step
+
+        def click_entry(heading, label):
+            def step(session):
+                rows = session.frame()
+                region = menu_region(rows)
+                matches = [index for index, row in enumerate(region)
+                           if re.match(r"│ *" + re.escape(label) + r"\b", row)]
+                check(len(matches) == 1, "menu entry not unique: " + label)
+                # The list starts below the menu bar, at its heading.
+                mouse_click(session, matches[0] + 2,
+                            rows[0].index(heading) + 2)
+            return step
+
+        steps = [
+            ready,
+            text("X"),
+            click_heading("Edit"),
+            click_entry("Edit", "Undo"),
+            desktop_expect(
+                lambda rows: editing(rows)
+                and status_line(rows).startswith("Saved | "),
+                "clicked Undo restored the saved text"),
+            click_heading("Edit"),
+            click_entry("Edit", "Redo"),
+            desktop_expect(
+                lambda rows: editing(rows)
+                and status_line(rows).startswith("MODIFIED | "),
+                "clicked Redo reapplied the edit"),
+            # A press outside only dismisses the menu.
+            click_heading("File"),
+            lambda session: mouse_click(session, 20, 60),
+            desktop_expect(editing, "outside click dismissed the menu"),
+            command("save"),
+            successful_save("a.txt"),
+            QUIT,
+        ]
+        result = h.interactive(
+            "menu-mouse", h.host(fs=d) + ["Main", "a.txt"], steps,
+            rows=32, columns=100)
+        ended(result)
+        check(read(d, "a.txt") == b"Xabc\n",
+              "menu mouse result %r" % read(d, "a.txt"))
+
     def replace_all_dialog():
         requires_visibility_capabilities()
         d = h.directory("replace-all", {"a.txt": b"ab ab\nab\n"})
@@ -4440,7 +4576,7 @@ def scenarios(h):
 
     def menu_entry(rows, label):
         """The exact entry `label` inside the cropped open menu, matched
-        like selected_entry (optional textual mnemonic and function-key
+        like selected_entry (optional textual mnemonic and accelerator
         suffixes, in any state), so Copy never matches System Copy.
         Answers (mnemonic cell, ordinary label cells)."""
         region = menu_region(rows)
@@ -4449,7 +4585,7 @@ def scenarios(h):
         pattern = re.compile(
             r"^(\s*)" + re.escape(label)
             + r"(?:\s+\(" + re.escape(mnemonic) + r"\))?"
-            + r"(?:\s+F[0-9]+)?\s*$"
+            + r"(?:\s+(?:F[0-9]+|Ctrl\+[A-Z]))?\s*$"
         )
         matches = []
         for line in region.cells[1:-1]:
@@ -4708,6 +4844,9 @@ def scenarios(h):
         ("62-managed-terminal-restoration", managed_restoration),
         ("63-direct-location-metadata", direct_location_metadata),
         ("64-replace-all-dialog", replace_all_dialog),
+        ("65-shifted-vertical-selection", shifted_vertical_selection),
+        ("66-control-undo-redo", control_undo_redo),
+        ("67-menu-mouse", menu_mouse),
     ]
 
 

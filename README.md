@@ -6,12 +6,16 @@ demonstrate and use Protos as a general-purpose application development
 platform, by building ordinary, independently developed applications on top of
 the public Protos language and Standard Library.
 
-> **Status:** ProtosEdit 0.4.0 — rich dialogs, Replace All and LIB035 adoption.
-> Adoption of I216 (managed caret, Insert/Overwrite, rich prompts, chooser
-> locations and recoverable Save As) is in development under TOOL022 and
-> is not yet validated or released.
+> **Status:** ProtosEdit 0.4.1 — vertical Shift selection, Ctrl+Z/Ctrl+Y and a corrected package lock.
 
-> **Known runtime limitation:** Native 0.4.297-SNAPSHOT still fails initial desktop readiness for the single-line 1 MiB fixtures in PTY scenarios 29 and 30. A timeout can require termination without terminal restoration. [PERF081](https://github.com/protoslang/protos/issues/1531) tracks the upstream correction. Full Native PTY acceptance: 46/48, with no skipped scenarios. The owner approved independent functional publication; `make check-all` did not pass.
+> **Known runtime limitation:** opening or editing a document with a very long
+> single line is slow. With a single-line 1 MiB file on Native 0.4.333-SNAPSHOT,
+> opening takes about one minute and some later actions 44 to 52 seconds. PTY
+> scenario 29 exceeds its 60-second limit in some runs, and the forced
+> termination leaves the terminal unrestored.
+> [PERF081](https://github.com/protoslang/protos/issues/1531) tracks the upstream
+> correction. Full Native PTY acceptance: 66/67, with no skipped scenarios. The
+> owner approved publication; `make check-all` did not pass.
 
 ## Related projects
 
@@ -24,7 +28,7 @@ the public Protos language and Standard Library.
 
 | Application | Description | Status |
 | --- | --- | --- |
-| ProtosEdit | Multi-document terminal source and text editor | 0.4.0 — rich dialogs and Replace All; 60/64 Native PTY; known limitations |
+| ProtosEdit | Multi-document terminal source and text editor | 0.4.1 — vertical Shift selection and Ctrl+Z/Ctrl+Y; 66/67 Native PTY; known limitation |
 | File Manager | Dual-pane terminal file manager inspired by Midnight Commander | Proposed |
 | Viewer | Standalone text and binary file viewer | Proposed |
 
@@ -104,9 +108,10 @@ public I216 contracts: the managed Screen cursor with three caret
 preferences, Insert/Overwrite editing in rich EditorViews, rich single-line
 TextBox prompts with a per-document committed search history, chooser
 location metadata, timed chooser activation through the independent
-`--allow-timing` grant and recoverable Save As collisions. It requires
-Protos 0.4.299-SNAPSHOT at `34c32d5ae282bb260e7133294e4cbf2f2fa8cd76` or
-later. Existing performance limitations, including PERF081, are unchanged.
+`--allow-timing` grant and recoverable Save As collisions. With LIB036 it
+adds vertical Shift selection and Ctrl+Z/Ctrl+Y. It requires
+Protos 0.4.329-SNAPSHOT at `737025976d3955ed5724f87769e3e4ee2033785e` or
+later. The PERF081 long-line limitation remains open.
 
 ## Selected Editor execution model
 

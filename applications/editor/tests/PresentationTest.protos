@@ -305,6 +305,31 @@ tests: Array(
         Assertions.require(session.editor.text() == "Rabc")
     }),
 
+    Test("TOOL022 Ctrl+Z and Ctrl+Y undo and redo only the unobscured document", () => {
+        screen: Support.screen(32, 100)
+        session: opened("a.txt", "abc")
+        app: Support.app(session)
+        ui: Desktop.create(screen, app)
+        press: (name) => {
+            frame(screen, app, ui)
+            Application.dispatch(screen, app, ui, Support.key(name))
+        }
+
+        typed(screen, app, ui, "X")
+        Assertions.require(session.editor.text() == "Xabc")
+        press("ctrlZ")
+        Assertions.require(session.editor.text() == "abc")
+        Assertions.require(!Document.dirty(session))
+        press("ctrlY")
+        Assertions.require(session.editor.text() == "Xabc")
+
+        // An open prompt owns every key.
+        command(screen, app, ui, "find")
+        press("ctrlZ")
+        Assertions.require(ui.modal !== null)
+        Assertions.require(session.editor.text() == "Xabc")
+    }),
+
     Test("disabled public Save performs no publication", () => {
         screen: Support.screen(24, 80)
         app: Support.app(dirtyUntitled("dirty"))

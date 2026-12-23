@@ -200,8 +200,8 @@ menuBar: (ui, app) => MenuBar(Array(
     ), mnemonic: "f"),
 
     Menu("Edit", Array(
-        item(ui, app, "Undo", "undo", mnemonic: "u"),
-        item(ui, app, "Redo", "redo", mnemonic: "r"),
+        item(ui, app, "Undo", "undo", mnemonic: "u", key: "ctrlZ"),
+        item(ui, app, "Redo", "redo", mnemonic: "r", key: "ctrlY"),
         Separator(),
         item(ui, app, "Toggle mark", "mark", mnemonic: "m"),
         item(ui, app, "Copy", "copy", mnemonic: "c"),

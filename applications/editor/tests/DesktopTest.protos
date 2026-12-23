@@ -66,6 +66,8 @@ tests: Array(
         Assertions.require(itemFor(ui, "save").key() == "f2")
         Assertions.require(itemFor(ui, "open").key() == "f3")
         Assertions.require(itemFor(ui, "about").key() == "f1")
+        Assertions.require(itemFor(ui, "undo").key() == "ctrlZ")
+        Assertions.require(itemFor(ui, "redo").key() == "ctrlY")
         Assertions.require(screen.clears == 0)
         Assertions.require(screen.presents == 0)
     }),
@@ -559,6 +561,32 @@ tests: Array(
         Assertions.require(session.editor.selection().anchor == 4)
         Assertions.require(session.editor.selection().caret == 6)
         Assertions.require(session.editor.text() == "e\u{301}x\ncd")
+    }),
+
+    Test("TOOL022 Shift vertical keys extend the selection by lines and pages", () => {
+        // Presses `keys` in a fresh desktop from `start`. The anchor never
+        // moves; a fresh desktop has no remembered vertical column.
+        moves: (start, keys, caret) => {
+            screen: Support.screen(24, 80)
+            session: opened("one.txt", "abcd\nx\nefgh")
+            app: Support.app(session)
+            ui: Desktop.create(screen, app)
+            session.editor.select(start, start)
+            for(name in keys) {
+                frame(screen, app, ui)
+                Desktop.dispatch(app, ui, Support.key(name))
+            }
+            Assertions.require(session.editor.selection().anchor == start)
+            Assertions.require(session.editor.selection().caret == caret)
+            Assertions.require(!Document.dirty(session))
+        }
+        moves(1, Array("shiftDown"), 6)
+        moves(6, Array("shiftUp"), 1)
+        moves(0, Array("shiftPageDown"), 7)
+        moves(7, Array("shiftPageUp"), 0)
+        // The desired column survives the shorter middle line.
+        moves(3, Array("shiftDown"), 6)
+        moves(3, Array("shiftDown", "shiftDown"), 10)
     }),
 
     Test("TOOL022 a Shift selection takes precedence over native Overwrite", () => {

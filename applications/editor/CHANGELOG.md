@@ -2,6 +2,47 @@
 
 All notable changes to the ProtosEdit are recorded here.
 
+## 0.4.1 - 2026-12-23
+
+LIB036 adoption and package lock correction (TOOL022).
+
+### Fixed
+
+- `protos.lock` now matches the package version. Version 0.4.0 was published
+  with the 0.3.0 lock, so Protos refused to start it.
+
+### Added
+
+- Shift+Up, Shift+Down, Shift+PageUp and Shift+PageDown extend the selection.
+- Ctrl+Z and Ctrl+Y undo and redo, and appear in the Edit menu. While the
+  editor runs, Ctrl+Z no longer suspends it.
+- Native PTY scenarios 65-67: vertical selection, Ctrl+Z/Ctrl+Y and menu
+  mouse input.
+
+### Changed
+
+- The minimum runtime is Protos 0.4.329-SNAPSHOT at product revision
+  `737025976d3955ed5724f87769e3e4ee2033785e`.
+- Dialogs use the updated LIB036 inset; the acceptance harness recognises it.
+
+### Validation
+
+- Native Protos 0.4.333-SNAPSHOT at product revision
+  `9008e3af1dfd2ef2c46e8b5b6d0448a42ba8674a`.
+- 290/290 application tests; 67/67 observer cases.
+- 66/67 full Native PTY scenarios, including the real Wayland clipboard,
+  with no skipped scenarios.
+- Scenarios 26 and 59, listed as limitations in 0.4.0, now pass.
+
+### Known limitations
+
+- PERF081 (#1531): documents with a very long single line remain slow.
+  Scenario 29 exceeded its 60-second limit in the final run; an earlier run
+  the same day opened the same 1 MiB fixture in 58.5 seconds. Scenario 30
+  passes, but takes about 52 seconds to open.
+- Full `make check-all` did not pass because of scenario 29. The owner
+  approved publication with that failure.
+
 ## 0.4.0 - 2026-12-18
 
 Rich terminal editing and dialog adoption (TOOL022, partial delivery).

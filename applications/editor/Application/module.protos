@@ -197,7 +197,8 @@ run: (options) => {
             keys: parsed.keys,
             colorPairs: Terminal.colorPairs(),
             cursor: "managed",
-            editingKeys: true),
+            editingKeys: true,
+            controlKeys: true),
             openClipboard,
             (screen) => loop(screen, app),
             (lines) => write(errors(), named(lines)))

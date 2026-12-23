@@ -662,6 +662,15 @@ class DesktopObservationTests(unittest.TestCase):
 
         self.assertFalse(desktop_editing(rows))
 
+    def test_desktop_selected_undo_with_control_key(self):
+        observer = self.screen()
+
+        self.menu(observer, "Undo   Ctrl+Z")
+
+        self.assertTrue(
+            desktop_selected_entry(self.frame(observer), "Undo", True)
+        )
+
     def test_desktop_disabled_menu_item_marker(self):
         observer = self.screen()
 
@@ -989,7 +998,7 @@ class DesktopObservationTests(unittest.TestCase):
 
         self.assertEqual(len(names), len(set(names)))
 
-        self.assertEqual(len(names), 64)
+        self.assertEqual(len(names), 67)
 
         self.assertEqual(
             sorted(name for name in names if "-chooser-" in name),
@@ -1008,7 +1017,7 @@ class DesktopObservationTests(unittest.TestCase):
 
         self.assertEqual(
             sorted(name[:2] for name in names),
-            ["%02d" % number for number in range(1, 65)],
+            ["%02d" % number for number in range(1, 68)],
         )
 
         self.assertIn("42-chooser-keyboard", names)

@@ -2,9 +2,16 @@
 
 A standalone terminal text and source editor written entirely in Protos.
 
-> **Status:** ProtosEdit 0.4.0 — rich dialogs, Replace All and LIB035 adoption.
+> **Status:** ProtosEdit 0.4.1 — vertical Shift selection, Ctrl+Z/Ctrl+Y and a corrected package lock.
 
-> **Known runtime limitation:** Native 0.4.297-SNAPSHOT still fails initial desktop readiness for the single-line 1 MiB fixtures in PTY scenarios 29 and 30. A timeout can require termination without terminal restoration. [PERF081](https://github.com/protoslang/protos/issues/1531) tracks the upstream correction. Full Native PTY acceptance: 46/48, with no skipped scenarios. The owner approved independent functional publication; `make check-all` did not pass.
+> **Known runtime limitation:** opening or editing a document with a very long
+> single line is slow. With a single-line 1 MiB file on Native 0.4.333-SNAPSHOT,
+> opening takes about one minute and some later actions 44 to 52 seconds. PTY
+> scenario 29 exceeds its 60-second limit in some runs, and the forced
+> termination leaves the terminal unrestored.
+> [PERF081](https://github.com/protoslang/protos/issues/1531) tracks the upstream
+> correction. Full Native PTY acceptance: 66/67, with no skipped scenarios. The
+> owner approved publication; `make check-all` did not pass.
 
 ## What it is
 
@@ -49,16 +56,16 @@ public terminal desktop, EditorView, input and extended color contracts
 existing safe publication and cooperative interruption contracts.
 The reusable widgets and updated modern appearance require
 [I215](https://github.com/protoslang/protos/issues/1533).
-Current widget development and focal acceptance use Protos Native
-0.4.297-SNAPSHOT. I215 was integrated at product revision
+Current validation uses Protos Native 0.4.333-SNAPSHOT at product revision
+`9008e3af1dfd2ef2c46e8b5b6d0448a42ba8674a`. I215 was integrated at product revision
 `cea1864f6fe074290f05809a879826ac1cd8c483`.
 
 Managed cursor publication, Insert/Overwrite editing, rich single-line
 fields, chooser location metadata and timed chooser activation require
-I216. The minimum compatible implementation is Protos 0.4.299-SNAPSHOT
-(specification 0.1.532) at product revision
-`34c32d5ae282bb260e7133294e4cbf2f2fa8cd76`. Earlier runtimes lack these
-public contracts and cannot run the current sources.
+I216. Vertical Shift selection and the Ctrl+Z/Ctrl+Y accelerators require
+LIB036. The minimum compatible implementation is Protos 0.4.329-SNAPSHOT at
+product revision `737025976d3955ed5724f87769e3e4ee2033785e`. Earlier runtimes
+lack these public contracts and cannot run the current sources.
 
 The preceding 0.2.0 release used Native 0.4.295-SNAPSHOT. Its exact
 installed product revision was not captured. PERF081 tracks the known
@@ -246,7 +253,12 @@ it must collapse to a single Menu entry.
 
 With desktop keys, F1 opens About, F2 saves, F3 opens a file, F6 cycles
 membership and F10 opens the menu. The menu provides the same actions without
-function keys. New adds an untitled document. Open activates an already open
+function keys. In every keyboard profile Ctrl+Z undoes and Ctrl+Y redoes in the
+active document; while a prompt, dialog or menu is open they do not reach it.
+Ctrl+Z therefore does not suspend the Editor while it runs. Shift with the
+arrows, Home, End, Page Up or Page Down extends the selection when the terminal
+reports those keys; some terminals keep Shift+Page Up/Down for their own
+scrollback. New adds an untitled document. Open activates an already open
 exact portable path or adds a new document; it does not replace the active
 one. Close removes only the chosen document. Closing the last document leaves
 the permanent menu available. A tab close control can target an inactive

@@ -36,6 +36,12 @@ Choose Edit / **Toggle mark**. The footer shows `MARK ON`. Move with the
 arrows: the selection grows from the mark. Toggle mark again to collapse
 the selection. In drag mode, press and drag in the editor to select text.
 
+## Selecting with Shift
+
+Hold **Shift** with the arrows, Home, End, Page Up or Page Down to extend the
+selection from the caret. Some terminals keep Shift+Page Up and Shift+Page Down
+for their own scrollback; use the mark there.
+
 ## Copy, Cut, Paste
 
 With a selection, Edit / **Copy** keeps the exact selected text in the
@@ -86,7 +92,7 @@ with a message and the caret stays.
 
 ## Undo and Redo
 
-Edit / **Undo** and **Redo** step through the model's history (128 entries).
+Edit / **Undo** (Ctrl+Z) and **Redo** (Ctrl+Y) step through the model's history (128 entries).
 Undoing back to the saved text makes the document clean: the dirty `* ` caption prefix disappears.
 
 ## Independent scrolling

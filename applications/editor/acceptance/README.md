@@ -66,7 +66,7 @@ Options:
 A focal run exits 0 only when at least one scenario is selected and every
 selected scenario passes. An empty selection fails clearly. `SKIPPED`
 scenarios do not fail a focal run; selected `NOT RUN` and `FAIL` scenarios
-do. A full run requires all 63 scenarios to pass, including Wayland;
+do. A full run requires all 67 scenarios to pass, including Wayland;
 missing compositor configuration is `NOT RUN`. Failures accumulate and the
 remaining selected scenarios still run.
 
@@ -138,6 +138,9 @@ remaining selected scenarios still run.
 | 62 | Managed terminal restoration | Quit and SIGINT restore termios; a hide during execution and a normal-visibility request after the actual termination action, with no unrestored later hide |
 | 63 | Direct location metadata | `Main --location-root=…` shows the exact absolute location, joined with portable navigation and Up |
 | 64 | Replace All dialog | one dialog with Find and Replace with fields and real buttons; Cancel leaves the document unchanged; Tab reaches Replace All, whose Enter replaces every match; one Undo restores the saved text and one Redo reapplies it; exact bytes |
+| 65 | Shifted vertical selection | Shift+Up/Down and Shift+PageUp/PageDown select by line and page; typing replaces exactly that selection; `NOT RUN` when the terminal type lacks the keys |
+| 66 | Ctrl+Z and Ctrl+Y | Ctrl+Z undoes instead of suspending, Ctrl+Y redoes, and an open prompt keeps Ctrl+Z from the document; exact bytes and restored termios |
+| 67 | Menu mouse input | clicks open Edit and run Undo and Redo; a click outside only dismisses the menu; exact bytes |
 
 Chooser Location witnesses follow the rich FileChooser contract. Without
 location metadata, scenarios require the exact relative directory (`.` for
@@ -353,13 +356,32 @@ Successful historical replay is observer evidence only: it does not rerun
 application actions, filesystem effects, exit status or terminal restoration,
 and cannot turn a failed live scenario into PASS.
 
-## TOOL022 status
+## ProtosEdit 0.4.1 final validation (2026-12-23)
 
-Scenarios 49–63, the changed expectation of scenario 10 (a recoverable
-collision now keeps the Save As dialog) and the rich chooser Location
-witnesses of every chooser scenario have not yet been executed. Their
-results must be recorded here after Native validation. Scenarios 29 and 30
-remain PERF081 obligations and are unchanged.
+Maintainer-run evidence on Native Protos 0.4.333-SNAPSHOT, product revision
+`9008e3af1dfd2ef2c46e8b5b6d0448a42ba8674a`:
+
+- 290/290 application tests and 67/67 observer tests.
+- 66/67 full Native PTY scenarios, including the real Wayland clipboard.
+- No skipped or unexecuted scenarios. All TOOL022 scenarios (49-67) passed.
+- Scenario 29 timed out at initial editor readiness. The process was killed
+  and termios was not restored.
+
+Full integrated validation did not pass. The owner approved publication with
+the scenario 29 failure, which belongs to
+[PERF081](https://github.com/protoslang/protos/issues/1531).
+
+Scenarios 29 and 30 open a single-line 1 MiB file close to the 60-second
+limit, so one passing run does not show that PERF081 is resolved:
+
+| Run | Scenario 29 readiness | Scenario 30 readiness |
+| --- | --- | --- |
+| `editor-pty-native-20261223-142431` | 58.5 s, passed | 57.6 s, passed |
+| `editor-pty-native-20261223-145646` (final) | over 60 s, failed | 52.4 s, passed |
+
+In scenario 30, one later redraw took 46 to 52 seconds and opening the menu
+44 to 50 seconds. The timeout was not relaxed. Both runs are local, under
+`results/local/validation/`.
 
 ## What this harness does not prove
 
