@@ -1,5 +1,6 @@
 # Local validation output
 /target/
+/applications/editor/acceptance/target/
 /results/local/
 
 # Python acceptance environment (uv) and generated artifacts

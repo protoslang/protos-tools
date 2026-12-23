@@ -1,5 +1,0 @@
-lock-format 1
-resolver-version 1
-resolution-input protos-resolution-input-v1 sha256:b1a2ffb48ecce9b8835b0974aa75e7de2426843d403796d1650d20167b268d73
-
-root workspace "protosedit"
