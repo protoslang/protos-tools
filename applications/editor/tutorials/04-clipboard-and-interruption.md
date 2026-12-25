@@ -7,6 +7,7 @@ through a Wayland compositor, name its socket and seat **after** `Main`:
 
 ```sh
 protos run \
+    --restricted \
     --cooperative-interrupt \
     --allow-library ncursesw=libncursesw.so.6 \
     --allow-library libc=libc.so.6 \

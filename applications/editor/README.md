@@ -117,6 +117,15 @@ authority from the environment.
 Every command below runs from `applications/editor`. Host options precede
 `Main`; Editor arguments follow it.
 
+`protos run` without any capability option grants the program Filesystem
+over the current directory, Network, Resolver, Entropy, Clock, Timing and
+execution of other programs (Protos 0.4.357 and later). `--restricted`
+suppresses these defaults, and so does any explicit `--allow-filesystem`,
+`--allow-entropy` or `--allow-timing`. `--allow-library` and
+`--cooperative-interrupt` do not. Protos releases before 0.4.357 have no
+defaults and reject `--restricted`; omit it there. Neither the defaults nor
+`--restricted` is an operating-system sandbox.
+
 Help needs no grant:
 
 ```sh
@@ -127,6 +136,7 @@ In-memory editing (Native):
 
 ```sh
 protos run \
+    --restricted \
     --cooperative-interrupt \
     --allow-library ncursesw=libncursesw.so.6 \
     --allow-library libc=libc.so.6 \
@@ -396,7 +406,13 @@ Each editor also shows its line and column when they fit.
 
 ## Authority
 
-All authority comes from explicit host options before `Main`:
+`bin/pedit` selects every grant explicitly, so it never receives the
+launcher's default grants. In [direct execution](#direct-execution), add
+`--restricted` unless you list a capability option. The default Filesystem
+grant can open files under the current directory but cannot save them: it is
+portable and carries no publication assurance.
+
+Host options go before `Main`:
 
 | Need | Host option |
 | --- | --- |

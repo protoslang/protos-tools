@@ -23,11 +23,17 @@ Expected: the usage text, exit status 0. Help needs no grant at all.
 
 ```sh
 protos run \
+    --restricted \
     --cooperative-interrupt \
     --allow-library ncursesw=libncursesw.so.6 \
     --allow-library libc=libc.so.6 \
     Main
 ```
+
+`--restricted` keeps this session in memory: without it, Protos 0.4.357 and
+later grant Filesystem over the current directory, Entropy and other
+capabilities by default. Earlier releases have no defaults and reject the
+option; omit it there.
 
 Expected: a permanent File/Edit/Search/View/Window/Help menu, an active
 Untitled tab, an empty editor with line number 1 and `Ln 1 Col 1`, and a footer
@@ -65,7 +71,7 @@ prints `pedit: unknown option: --bogus` on standard error and exits
 with status 1. Nothing is drawn.
 
 ```sh
-protos run --allow-library ncursesw=libncursesw.so.6 \
+protos run --restricted --allow-library ncursesw=libncursesw.so.6 \
     --allow-library libc=libc.so.6 Main notes.txt
 ```
 

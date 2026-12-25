@@ -148,6 +148,11 @@ the root) followed by `(absolute unavailable)`; `/` is never accepted as a
 root. With metadata (scenarios 55 and 63) they require the exact absolute
 location in geometry wide enough to show it completely.
 
+`Harness.host()` always passes `--restricted`, and scenario 01 passes it
+too, so the launcher's default grants never reach the Editor and each
+scenario has exactly the grants it lists. The harness therefore requires
+Protos 0.4.357 or later; earlier launchers reject the option with status 2.
+
 `Harness.host(timing=True)` adds the independent host `--allow-timing`
 grant. Direct `Main` scenarios otherwise run without Timing and without
 location metadata, exactly as before. Scenario 55 runs the actual

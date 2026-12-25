@@ -819,9 +819,11 @@ class Harness:
 
     def host(self, libraries=True, fs=None, fs_mode="reinforced", assure=True,
              entropy=True, interrupt=True, timing=False):
-        """Host options that precede Main. Timing is an independent grant,
-        never implied by another option."""
-        argv = [self.options.protos, "run"]
+        """Host options that precede Main. `--restricted` suppresses the
+        launcher's default grants, so the guest receives exactly the grants
+        listed here. Timing is an independent grant, never implied by
+        another option."""
+        argv = [self.options.protos, "run", "--restricted"]
         if interrupt:
             argv.append("--cooperative-interrupt")
         if libraries:
@@ -1542,7 +1544,7 @@ def lifecycle_order(path, acquire, restore):
 
 def scenarios(h):
     def help_without_grants():
-        status, out, _ = h.plain("help", [h.options.protos, "run"] + ["Main", "--help"])
+        status, out, _ = h.plain("help", [h.options.protos, "run", "--restricted", "Main", "--help"])
         check(status == 0, "status %r" % status)
         check(b"Usage" in out, "help text missing")
 
