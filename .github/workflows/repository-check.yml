@@ -61,7 +61,8 @@ jobs:
             Main/module.protos \
             Application/module.protos Application/Arguments.protos \
             Application/Document.protos Application/Persistence.protos \
-            Application/Commands.protos Application/Presentation.protos \
+            Application/Commands.protos Application/Controller.protos \
+            Application/Desktop.protos Application/Documents.protos \
             tests/ArgumentsTest.protos tests/DocumentTest.protos \
             tests/PersistenceTest.protos tests/CommandsTest.protos \
             tests/PresentationTest.protos tests/Support.protos \
